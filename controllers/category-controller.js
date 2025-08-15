@@ -2,16 +2,7 @@ const Category = require('../models/category-model.js');
 const { StatusCodes } = require('http-status-codes');
 
 
-exports.getAllCategoriesToAdmin = async (req,res) => {
-    try {
-        const categories = await Category.find();
-        res.status(StatusCodes.OK).json({msg:'All categories are fetched' , data:categories})
-    } catch (err) {
-        res.status(StatusCodes.INTERNAL_SERVER_ERROR).json({msg:"server error" , err:err.message})
-    }
-}
-
-exports.getAllCategoriesToUser = async (req, res) => {
+exports.getAllCategories = async (req, res) => {
     try {
         const categories = await Category.find({isDeleted:false , isActive:true});
         res.status(StatusCodes.OK).json({ msg: 'categories are fetched', data: categories });
