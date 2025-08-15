@@ -42,6 +42,13 @@ categorySchema.pre('save', function (next) {
     next();
 })
 
+categorySchema.pre('findOneAndUpdate', function (next) {
+    const update = this.getUpdate()
+    if (update.name) {
+        update.route = slugify(update.name, { lower: true, strict: true })
+    }
+    next();
+})
 
 
 module.exports = mongoose.model('Category', categorySchema);
