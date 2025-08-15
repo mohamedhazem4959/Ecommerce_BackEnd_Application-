@@ -31,7 +31,7 @@ exports.register = (role) => {
             await User.create({ name, phoneNumber, email, password, role });
             res.status(StatusCodes.CREATED).json({ mg: `${role} registerd successfully` });
         }
-        catch (error) {
+        catch (err) {
             res.status(StatusCodes.INTERNAL_SERVER_ERROR).json({ msg: `faild to register ${role}`, err: err.message });
         }
     }
