@@ -30,8 +30,8 @@ const categorySchema = new mongoose.Schema({
 
     route: {
         type: String,
-        required: true,
-        unique: true
+        unique: true,
+        index:true
     }
 }, { timestamps: true })
 
