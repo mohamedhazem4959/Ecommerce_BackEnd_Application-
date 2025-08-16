@@ -27,10 +27,10 @@ exports.getSingleCategory = async (req, res) => {
 exports.addNewCategory = async (req, res) => {
     try {
         const { name, parentCategory, description } = req.body;
-        const newCategory = await Category.create({ name, parentCategory, description });
-        res.status(StatusCodes.CREATED).json({msg:'New category is added successfully' , data: newCategory});
+        const newCategory = await Category.create({ name, parentCategory,  description });
+        return res.status(StatusCodes.CREATED).json({msg:'New category is added successfully' , data: newCategory});
     } catch (err) {
-        res.status(StatusCodes.INTERNAL_SERVER_ERROR).json({msg:'server error' , err:err.message});
+       return res.status(StatusCodes.INTERNAL_SERVER_ERROR).json({msg:'server error' , err:err.message});
     }
 }
 
