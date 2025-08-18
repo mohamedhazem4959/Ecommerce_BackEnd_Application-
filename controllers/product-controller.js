@@ -15,7 +15,7 @@ exports.addNewProduct = catchAsync(async (req, res) => {
 })
 
 exports.getAllProducts = catchAsync(async (req,res) => {
-    const products = Product.find({ isDeleted: false, isActive: true});
+    const products = await Product.find({ isDeleted: false, isActive: false});
     res.status(StatusCodes.OK).json({msg:'products list' , data:products})
 })
 
@@ -70,4 +70,21 @@ exports.getSingleProduct = catchAsync( async (req,res) => {
     const product = await Product.findOne({route:route, isDeleted:false});
     if(!product) res.status(StatusCodes.NOT_FOUND).json({msg:'product not found'})
     res.status(StatusCodes.OK).json({msg:`${product.name} found` , data:product})
+})
+
+
+exports.updateProduct = catchAsync(async (req, res) => {
+    const { name, description, isActive, price, category } = req.body;
+
+    const updateData = { name, description, isActive, price, category };
+    if (req.file) {
+        updateData.image = req.file.filename;
+    }
+    
+    const product = await Product.findOneAndUpdate({ route: req.params.route, isDeleted: false },updateData , { new: true });
+    if (!product) {
+         res.status(StatusCodes.NOT_FOUND).json({ msg: 'product not found' });
+    } else {
+         res.status(StatusCodes.OK).json({ msg: 'product is updated successfully', data: product });
+    }
 })
