@@ -1,6 +1,7 @@
 const Category = require('../models/category-model.js');
 const { StatusCodes } = require('http-status-codes');
 const catchAsync = require('../utils/catch-async-utils.js');
+const { populate } = require('../models/user-model.js');
 
 exports.getAllDeletedCategories = catchAsync(async (req, res) => {
     const categories = await Category.find({ isDeleted: true }).populate('subcategories');
@@ -11,12 +12,12 @@ exports.getAllDeletedCategories = catchAsync(async (req, res) => {
 })
 
 exports.getAllCategories = catchAsync(async (req, res) => {
-    const categories = await Category.find({ isDeleted: false, isActive: true, parentCategory: null }).populate('subcategories');
+    const categories = await Category.find({ isDeleted: false, isActive: true, parentCategory: null }).populate({ path: 'subcategories', populate: [{ path: 'products' }, { path: 'subcategories', populate: { path: 'products' } }] }).populate('products');
     res.status(StatusCodes.OK).json({ msg: 'categories are fetched', data: categories });
 })
 
 exports.getSingleCategory = catchAsync(async (req, res) => {
-    const category = await Category.findOne({ route: req.params.route, isDeleted: false, isActive: true });
+    const category = await Category.findOne({ route: req.params.route, isDeleted: false, isActive: true }).populate({ path: 'subcategories', populate: [{ path: 'products' }, { path: 'subcategories', populate: { path: 'products' } }] }).populate('products');
     if (category) {
         res.status(StatusCodes.OK).json({ msg: 'category found ', data: category });
     } else {
