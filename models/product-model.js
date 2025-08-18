@@ -1,6 +1,6 @@
 const mongoose = require('mongoose');
 const categoryModel = require('./category-model');
-
+const slugify = require('slugify')
 const productSchema = new mongoose.Schema({
     name: {
         type:String,
@@ -33,9 +33,8 @@ const productSchema = new mongoose.Schema({
         required:true
     },
 
-    images:{
-        type:[String],
-        default:[],
+    image:{
+        type:String
     },
 
     isDeleted:{
@@ -50,9 +49,25 @@ const productSchema = new mongoose.Schema({
 
     route: {
         type: String,
-        required: true,
-        unique:true
+        unique:true,
+        index:true
     }
 },{timestamps:true})
+
+
+productSchema.pre('save', function (next) {
+    if (this.isModified('name')) {
+        this.route = slugify(this.name, { lower: true, strict: true })
+    }
+    next();
+})
+
+productSchema.pre('findOneAndUpdate', function (next) {
+    const update = this.getUpdate()
+    if (update.name) {
+        update.route = slugify(update.name, { lower: true, strict: true })
+    }
+    next();
+})
 
 module.exports = mongoose.model('Product' , productSchema);
