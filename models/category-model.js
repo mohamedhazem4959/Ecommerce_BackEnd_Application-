@@ -56,6 +56,12 @@ categorySchema.virtual('subcategories',{
     foreignField:'parentCategory'
 });
 
+categorySchema.virtual('products' , {
+    ref:'Product',
+    localField: '_id',
+    foreignField: 'category'
+})
+
 categorySchema.set('toObject',{virtuals:true});
 categorySchema.set('toJSON',{virtuals:true});
 
