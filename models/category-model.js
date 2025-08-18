@@ -50,5 +50,13 @@ categorySchema.pre('findOneAndUpdate', function (next) {
     next();
 })
 
+categorySchema.virtual('subcategories',{
+    ref:'Category',
+    localField:'_id',
+    foreignField:'parentCategory'
+});
+
+categorySchema.set('toObject',{virtuals:true});
+categorySchema.set('toJSON',{virtuals:true});
 
 module.exports = mongoose.model('Category', categorySchema);
