@@ -16,7 +16,7 @@ exports.addNewProduct = catchAsync(async (req, res) => {
 
 exports.getAllProducts = catchAsync(async (req,res) => {
     const products = await Product.find({ isDeleted: false, isActive: false});
-    res.status(StatusCodes.OK).json({msg:'products list' , data:products})
+    res.status(StatusCodes.OK).json({msg:'products list' , data: res.paginatedResult})
 })
 
 exports.filterProductsByPrice = catchAsync(async (req, res) => {

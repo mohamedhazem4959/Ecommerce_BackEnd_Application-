@@ -3,8 +3,14 @@ const dotenv = require('dotenv');
 const connectDB = require('./config/connectDB.js');
 const authRoute = require('./routes/auth-route.js');
 const categoryRoute = require('./routes/category-route.js');
-const productRoute = require('./routes/product-route.js')
+const productRoute = require('./routes/product-route.js');
+const reportsRoute = require('./routes/report-route.js')
+const cartRoute = require('./routes/cart-route.js');
+const orderRoute = require('./routes/order-routs.js')
+const faqRoute = require('./routes/faq-routes.js');
+const testimonialRoute = require('./routes/testimonial-route.js')
 const helmet = require('helmet')
+const cores = require('./middlewares/cores-middleware.js')
 //const mongo_sanitize = require('express-mongo-sanitize');
 const rate_limit = require('express-rate-limit');
 const sanitizeBody = require('./middlewares/sanitize-middleware.js');
@@ -27,11 +33,16 @@ const limiter = rate_limit({
 })
 
 app.use(limiter)
-
+app.use(cores)
 const port = process.env.PORT;
 app.use('/api/auth' , authRoute)
 app.use('/api/category' , categoryRoute)
 app.use('/api/product' , productRoute)
+app.use('/api/cart' , cartRoute);
+app.use('/api/order' , orderRoute)
+app.use('/api/report' , reportsRoute)
+app.use('/api/faq' , faqRoute)
+app.use('/api/testimonial' , testimonialRoute)
 connectDB();
 
 app.use((req,res,next)=>{
