@@ -10,30 +10,35 @@ const orderRoute = require('./routes/order-routs.js')
 const faqRoute = require('./routes/faq-routes.js');
 const testimonialRoute = require('./routes/testimonial-route.js')
 const helmet = require('helmet')
-const cores = require('./middlewares/cores-middleware.js')
+const corsMiddleware = require('./middlewares/cores-middleware.js')
 //const mongo_sanitize = require('express-mongo-sanitize');
 const rate_limit = require('express-rate-limit');
 const sanitizeBody = require('./middlewares/sanitize-middleware.js');
+const cors = require('cors')
 //error handler
 const AppError = require('./utils/app-error-utils.js');
 const globalErrorHandler=require('./middlewares/error-handler-middleware.js');
-const { addNewProduct } = require('./controllers/product-controller.js');
 
 dotenv.config();
 const app = express();
+app.use(corsMiddleware);
 app.use(express.json());
 app.use(sanitizeBody);
+
+// Serve static files from uploads folder
+app.use('/uploads', express.static('uploads'));
+
+
 
 app.use(helmet());
 
 const limiter = rate_limit({
-    windowMS: 15*60*1000,
-    max:100,
-    message:'Too many requests, please try again'
+    windowMS: parseInt(process.env.RATE_LIMIT_WINDOW_MS) || 15*60*1000,
+    max: parseInt(process.env.RATE_LIMIT_MAX_REQUESTS) || 100,
+    message: 'Too many requests, please try again'
 })
 
 app.use(limiter)
-app.use(cores)
 const port = process.env.PORT;
 app.use('/api/auth' , authRoute)
 app.use('/api/category' , categoryRoute)
@@ -48,6 +53,7 @@ connectDB();
 app.use((req,res,next)=>{
     next(new AppError(`Can't find ${req.originalUrl} on this server`))
 })
+
 
 app.use(globalErrorHandler)
 

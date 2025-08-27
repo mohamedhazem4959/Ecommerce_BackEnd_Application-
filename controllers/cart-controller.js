@@ -5,10 +5,10 @@ const { StatusCodes } = require('http-status-codes')
 
 exports.getCart = catchAsync(async (req, res) => {
     const cart = await Cart.findOne({ user: req.user._id, status: 'active' }).populate({ path: 'items.product' });
-    await cart.populate({path:'user' , select:'-password'})
     if (!cart) {
         return res.status(StatusCodes.NOT_FOUND).json({ msg: 'Cart is empty' })
     }
+    await cart.populate({path:'user' , select:'-password'})
     res.status(StatusCodes.OK).json({ msg: 'your cart', data: cart })
 })
 
@@ -18,17 +18,17 @@ exports.addToCart = catchAsync(async (req, res) => {
 
     const product = await Product.findOne({ _id: productId, isDeleted: false, isActive: true });
     if (!product) {
-        res.status(StatusCodes.NOT_FOUND).json({ msg: 'product is not found' })
+        return res.status(StatusCodes.NOT_FOUND).json({ msg: 'product is not found' })
     }
 
 
     let cart = await Cart.findOne({ user: req.user._id, status: 'active' }).populate('items-product');
-    await cart.populate({path:'user' , select:'-password'})
     if (!cart) {
         cart = new Cart({
             user: userId,
             items: [{ product: productId, quantity, price: product.price }]
         })
+    await cart.populate({path:'user' , select:'-password'})
     } else {
         const itemIndex = cart.items.findIndex(i => i.product.toString() === productId);
         if (itemIndex > -1) {
@@ -42,17 +42,17 @@ exports.addToCart = catchAsync(async (req, res) => {
     cart.totalPrice = cart.items.reduce((acc, item) => acc + item.quantity * item.price, 0)
     await cart.save();
 
-    res.status(StatusCodes.OK).json({ msg: `${product.name} is added to cart`, data: cart });
+    return res.status(StatusCodes.OK).json({ msg: `${product.name} is added to cart`, data: cart });
 })
 
 exports.updateQuantity = catchAsync(async (req, res) => {
-    const { route } = req.params;
+    const  route  = req.params.route;
     const { quantity } = req.body;
     const cart = await Cart.findOne({ user: req.user._id, status: 'active' }).populate('items.product');
-    await cart.populate({path:'user' , select:'-password'})
     if (!cart) {
         return res.status(StatusCodes.NOT_FOUND).json({ msg: 'cart is empty' });
     }
+    await cart.populate({path:'user' , select:'-password'})
 
     const item = cart.items.find(i => i.product.route === route)
     if (!item) return res.status(StatusCodes.NOT_FOUND).json({ msg: 'product not in the cart' });
@@ -64,10 +64,10 @@ exports.updateQuantity = catchAsync(async (req, res) => {
 })
 
 exports.removeProduct = catchAsync(async (req, res) => {
-    const { route } = req.params;
+    const  route  = req.params.route;
     const cart = await Cart.findOne({ user: req.user._id, status: 'active' }).populate('items.product');
-    await cart.populate({path:'user' , select:'-password'})
     if (!cart) res.status(StatusCodes.NOT_FOUND).json({ msg: 'cart is empty' });
+    await cart.populate({path:'user' , select:'-password'})
 
     const itemIndex = cart.items.findIndex(i => i.product.route === route);
     if (itemIndex === -1) {

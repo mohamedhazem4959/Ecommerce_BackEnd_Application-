@@ -10,3 +10,4 @@ router.put('/:id',authenticate,authorize('admin') , updateFaq);
 router.delete('/:id',authenticate,authorize('admin') , deleteFaq);
 
 module.exports = router;
+

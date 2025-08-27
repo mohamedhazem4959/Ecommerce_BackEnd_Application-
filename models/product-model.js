@@ -24,7 +24,7 @@ const productSchema = new mongoose.Schema({
     price:{
         type:Number,
         required:true,
-        min:0 // To avoid the -ve prices
+        min:0 
     },
 
     category: {

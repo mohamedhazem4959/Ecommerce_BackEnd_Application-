@@ -4,19 +4,33 @@ const { StatusCodes } = require('http-status-codes')
 
 exports.addNewProduct = catchAsync(async (req, res) => {
     const { name, description, stock, price, category } = req.body;
-    const isSameDeleted = await Product.findOne({name:name , isDeleted:true })
+    const isSameDeleted = await Product.findOne({ name: name, isDeleted: true })
     if (isSameDeleted) {
         return res.status(StatusCodes.BAD_REQUEST).json({ msg: 'there is already deleted category with the same name you can restore it' })
     }
-    const imgUrl = req.file ? req.file.filename : '';
-    const newProduct = await Product.create({ name , description, stock , price, category,imgUrl});
+
+    const image = req.file ? req.file.filename : '';
+    console.log('Image filename:', image);
+
+    const newProduct = await Product.create({ name, description, stock, price, category, image });
     return res.status(StatusCodes.CREATED).json({ msg: 'New product is added successfully', data: newProduct });
 
 })
 
-exports.getAllProducts = catchAsync(async (req,res) => {
-    const products = await Product.find({ isDeleted: false, isActive: false});
-    res.status(StatusCodes.OK).json({msg:'products list' , data: res.paginatedResult})
+exports.getAllUserProducts = catchAsync(async (req, res) => {
+    let products = res.paginatedResult.result;
+  products = products.filter(p => {
+    return p.category && p.category.isDeleted === false && p.category.isActive === true;
+  });
+  return res.status(StatusCodes.OK).json({ msg: 'products list',data: {
+      ...res.paginatedResult,
+      result: products
+    }});
+})
+
+exports.getAllAdminProducts = catchAsync(async (req, res) => {
+    const products = await Product.find().populate('category');
+    return res.status(StatusCodes.OK).json({ msg: 'product list', data: products })
 })
 
 exports.filterProductsByPrice = catchAsync(async (req, res) => {
@@ -36,56 +50,42 @@ exports.filterProductsByPrice = catchAsync(async (req, res) => {
     res.status(StatusCodes.OK).json({
         status: "success",
         msg: 'Filtered products list',
-        data: products
+        data: res.paginatedResult
     });
 });
 
 
 exports.filterProductsByCategory = catchAsync(async (req, res) => {
-    const route = req.params.route;
-    
-    // First find the category by its route
-    const category = await require('../models/category-model.js').findOne({ route: route, isDeleted: false, isActive: true });
-    
-    if (!category) {
-        return res.status(StatusCodes.NOT_FOUND).json({ msg: 'Category not found' });
-    }
-
-    // Then find products that belong to this category
-    const products = await Product.find({ 
-        category: category._id, 
-        isDeleted: false, 
-        isActive: true 
-    }).populate('category');
 
     res.status(StatusCodes.OK).json({
-        msg: 'Filtered products list', 
-        data: products 
+        msg: 'Filtered products list',
+        data: res.paginatedResult,
+        subCategories: req.subCategories
     });
 });
 
 
-exports.getSingleProduct = catchAsync( async (req,res) => {
+exports.getSingleProduct = catchAsync(async (req, res) => {
     const route = req.params.route;
-    const product = await Product.findOne({route:route, isDeleted:false});
-    if(!product) res.status(StatusCodes.NOT_FOUND).json({msg:'product not found'})
-    res.status(StatusCodes.OK).json({msg:`${product.name} found` , data:product})
+    const product = await Product.findOne({ route: route, isDeleted: false });
+    if (!product) res.status(StatusCodes.NOT_FOUND).json({ msg: 'product not found' })
+    res.status(StatusCodes.OK).json({ msg: `${product.name} found`, data: product })
 })
 
 
 exports.updateProduct = catchAsync(async (req, res) => {
-    const { name, description, isActive, price, category } = req.body;
+    const { name, description, isActive, price, category, stock } = req.body;
 
-    const updateData = { name, description, isActive, price, category };
+    const updateData = { name, description, isActive, price, category, stock };
     if (req.file) {
         updateData.image = req.file.filename;
     }
-    
-    const product = await Product.findOneAndUpdate({ route: req.params.route, isDeleted: false },updateData , { new: true });
+
+    const product = await Product.findOneAndUpdate({ route: req.params.route, isDeleted: false }, updateData, { new: true }).populate('category');
     if (!product) {
-         res.status(StatusCodes.NOT_FOUND).json({ msg: 'product not found' });
+        res.status(StatusCodes.NOT_FOUND).json({ msg: 'product not found' });
     } else {
-         res.status(StatusCodes.OK).json({ msg: 'product is updated successfully', data: product });
+        res.status(StatusCodes.OK).json({ msg: 'product is updated successfully', data: product });
     }
 })
 
@@ -96,5 +96,15 @@ exports.deleteProduct = catchAsync(async (req, res) => {
         res.status(StatusCodes.NOT_FOUND).json({ msg: 'product not found' });
     } else {
         res.status(StatusCodes.OK).json({ msg: 'product deleted successfully', data: product })
+    }
+})
+
+
+exports.restoreProduct = catchAsync(async (req, res) => {
+    const product = await Product.findOneAndUpdate({ route: req.params.route, isDeleted: true }, { isDeleted: false }, { new: true });
+    if (!product) {
+        res.status(StatusCodes.NOT_FOUND).json({ msg: 'product is not found' });
+    } else {
+        res.status(StatusCodes.OK).json({ msg: `${product.name} is restored successfully`, data: product });
     }
 })

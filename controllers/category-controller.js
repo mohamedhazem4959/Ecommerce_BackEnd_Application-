@@ -12,7 +12,12 @@ exports.getAllDeletedCategories = catchAsync(async (req, res) => {
 })
 
 exports.getAllCategories = catchAsync(async (req, res) => {
-    const categories = await Category.find({ isDeleted: false, isActive: true, parentCategory: null }).populate({ path: 'subcategories', populate: [{ path: 'products' }, { path: 'subcategories', populate: { path: 'products' } }] }).populate('products');
+    const categories = await Category.find({isDeleted:false}).populate({ path: 'subcategories', populate: [{ path: 'products' }, { path: 'subcategories', populate: { path: 'products' } } , {path:'parentCategory' , populate:{path:'parentCategory'}}] }).populate('products');
+    res.status(StatusCodes.OK).json({ msg: 'categories are fetched', data: categories });
+})
+
+exports.getAllAdminCategories = catchAsync(async (req, res) => {
+    const categories = await Category.find().populate({ path: 'subcategories', populate: [{ path: 'products' }, { path: 'subcategories', populate: { path: 'products' } } , {path:'parentCategory' , populate:{path:'parentCategory'}}] }).populate('products');
     res.status(StatusCodes.OK).json({ msg: 'categories are fetched', data: categories });
 })
 
