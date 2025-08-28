@@ -4,13 +4,44 @@ const catchAsync = require('../utils/catch-async-utils.js');
 const { StatusCodes } = require('http-status-codes')
 
 exports.getCart = catchAsync(async (req, res) => {
-    const cart = await Cart.findOne({ user: req.user._id, status: 'active' }).populate({ path: 'items.product' });
+    const cart = await Cart.findOne({ user: req.user._id /*status: 'active'*/ }).populate({ path: 'items.product' });
     if (!cart) {
         return res.status(StatusCodes.NOT_FOUND).json({ msg: 'Cart is empty' })
     }
     await cart.populate({path:'user' , select:'-password'})
     res.status(StatusCodes.OK).json({ msg: 'your cart', data: cart })
 })
+
+exports.updatedPrice = catchAsync(async (req,res) => {
+
+    const { newPrice, productName } = req.body;
+    console.log(req.body);
+    
+    const cart = await Cart.findOne({ user: req.user._id }).populate({ path: 'items.product' });
+    if (!productName || newPrice == null) {
+        return res.status(400).json({ msg: 'Product ID and new price are required.' });
+    }
+        if (!cart) {
+        return res.status(404).json({ msg: 'Cart not found' });
+    }
+     const itemIndex = cart.items.findIndex(item => item.product.name === productName);
+
+    if (itemIndex === -1) {
+        return res.status(404).json({ msg: 'Product not found in cart.' });
+    }
+
+    cart.items[itemIndex].price = newPrice;
+
+    cart.totalPrice = cart.items.reduce((acc, item) => acc + item.quantity * item.price, 0);
+
+    await cart.save();
+
+    res.status(200).json({ msg: 'Price updated successfully', data: cart });
+    
+})
+
+
+
 
 exports.addToCart = catchAsync(async (req, res) => {
     const { productId, quantity } = req.body;
@@ -22,7 +53,7 @@ exports.addToCart = catchAsync(async (req, res) => {
     }
 
 
-    let cart = await Cart.findOne({ user: req.user._id, status: 'active' }).populate('items-product');
+    let cart = await Cart.findOne({ user: req.user._id /*status: 'active'*/ }).populate('items-product');
     if (!cart) {
         cart = new Cart({
             user: userId,
@@ -48,7 +79,7 @@ exports.addToCart = catchAsync(async (req, res) => {
 exports.updateQuantity = catchAsync(async (req, res) => {
     const  route  = req.params.route;
     const { quantity } = req.body;
-    const cart = await Cart.findOne({ user: req.user._id, status: 'active' }).populate('items.product');
+    const cart = await Cart.findOne({ user: req.user._id /*status: 'active'*/ }).populate('items.product');
     if (!cart) {
         return res.status(StatusCodes.NOT_FOUND).json({ msg: 'cart is empty' });
     }
@@ -65,7 +96,7 @@ exports.updateQuantity = catchAsync(async (req, res) => {
 
 exports.removeProduct = catchAsync(async (req, res) => {
     const  route  = req.params.route;
-    const cart = await Cart.findOne({ user: req.user._id, status: 'active' }).populate('items.product');
+    const cart = await Cart.findOne({ user: req.user._id /*status: 'active'*/ }).populate('items.product');
     if (!cart) res.status(StatusCodes.NOT_FOUND).json({ msg: 'cart is empty' });
     await cart.populate({path:'user' , select:'-password'})
 
@@ -82,7 +113,7 @@ exports.removeProduct = catchAsync(async (req, res) => {
 
 exports.
 clearCart = catchAsync(async (req, res) => {
-    const cart = await Cart.findOne({ user: req.user._id, status: 'active' });
+    const cart = await Cart.findOne({ user: req.user._id /*status: 'active'*/ });
     if (!cart) res.status(StatusCodes.NOT_FOUND).json({ msg: 'cart is empty' });
     cart.items.length = 0;
     await cart.save();

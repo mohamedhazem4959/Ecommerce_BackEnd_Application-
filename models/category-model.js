@@ -15,7 +15,7 @@ const categorySchema = new mongoose.Schema({
     parentCategory: {
         type: mongoose.Schema.Types.ObjectId,
         ref: 'Category',
-        default: null // to check if is a parent or sub
+        default: null 
     },
 
     isDeleted: {

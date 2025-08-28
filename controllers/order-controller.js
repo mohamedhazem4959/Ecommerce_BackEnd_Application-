@@ -6,160 +6,76 @@ const catchAsync = require('../utils/catch-async-utils.js');
 const { StatusCodes } = require('http-status-codes');
 const { default: mongoose } = require('mongoose');
 
-exports.createOrder = catchAsync(async (req, res) => {
+
+
+exports.placeOrder = catchAsync(async (req, res) => {
+    const { shippingAddress } = req.body;
     const userId = req.user._id;
-    let cart = await Cart.findOne({ user: userId, status: 'active' }).populate('items.product');
+
+    const existingOrder = await Order.findOne({ user: userId, status: 'pending' });
+    if (existingOrder) {
+        return res.status(StatusCodes.BAD_REQUEST).json({
+            msg: 'You already have a pending order. Please complete it before placing a new one.'
+        });
+    }
+
+    let cart = await Cart.findOne({ user: userId}).populate('items.product');
     if (!cart || cart.items.length === 0) {
-        return res.status(StatusCodes.NOT_FOUND).json({ msg: 'cart is empty', data: cart });
+        return res.status(StatusCodes.NOT_FOUND).json({ msg: 'Cart is empty', data: cart });
     }
-    console.log('found the cart')
-
-    const totalPrice = cart.items.reduce((sum, item) => {
-        return sum + (item.product.price * item.quantity);
-    }, 0);
-
-    const order = new Order({
-        user: userId,
-        items: cart.items.map(item => ({
-            product: item.product._id,
-            quantity: item.quantity,
-            price: item.product.price
-        })),
-        totalPrice: totalPrice,
-        shippingAddress: ' ',
-        status: 'pending'
-    });
-
-    await order.save()
-
-    cart.items = [];
-    cart.status = 'ordered';
-    await cart.save()
-
-    await order.populate({
-        path: 'user',
-        select: '-password'
-    })
-    return res.status(StatusCodes.CREATED).json({ msg: 'Order placed', data: order })
-})
-
-exports.ProcessOrderStock = catchAsync(async (req, res) => {
-    const { shippingAddress } = req.body
-    const userId = req.user._id;
-
-    const order = await Order.findOne({ user: userId, status: 'pending' }).populate('items.product');
-    if (!order || !order.items.length) {
-        return res.status(StatusCodes.NOT_FOUND).json({ msg: 'No pending order found or order is empty' });
-    }
-
-    console.log('found the order for stock update');
 
     const session = await mongoose.startSession();
     session.startTransaction();
-    console.log('start transaction');
-    
+
     try {
-        for (const item of order.items) {
+
+        const totalPrice = cart.items.reduce((sum, item) => {
+            return sum + (item.product.price * item.quantity);
+        }, 0);
+
+        const order = new Order({
+            user: userId,
+            items: cart.items.map(item => ({
+                product: item.product._id,
+                quantity: item.quantity,
+                price: item.product.price
+            })),
+            totalPrice,
+            shippingAddress,
+            status: 'pending'
+        });
+
+        await order.save({ session });
+
+        for (const item of cart.items) {
             const updatedProduct = await Product.findOneAndUpdate(
-                {
-                    _id: item.product._id,
-                    stock: { $gte: item.quantity }
-                },
+                { _id: item.product._id, stock: { $gte: item.quantity } },
                 { $inc: { stock: -item.quantity } },
                 { new: true, session }
             );
             if (!updatedProduct) {
-                console.log('error here stock');
                 throw new Error(`Not enough stock for the product ${item.product.name}`);
-                
             }
-            
         }
-        order.shippingAddress = shippingAddress
 
-        order.status = 'preparing';
-        await order.save({ session });
+        cart.items = [];
+        await cart.save({ session });
 
         await session.commitTransaction();
         session.endSession();
-        console.log('done');
-        
+
         await order.populate({
             path: 'user',
             select: '-password'
         });
 
-        return res.status(StatusCodes.OK).json({ msg: 'Stock updated successfully', data: order });
+        return res.status(StatusCodes.CREATED).json({ msg: 'Order placed successfully', data: order });
     } catch (error) {
-        console.log('end error');
-        
         await session.abortTransaction();
         session.endSession();
-        throw error; 
+        throw error;
     }
 });
-
-//for user
-exports.placeOrder = catchAsync(async (req, res) => {
-
-    const { shippingAddress } = req.body
-    console.log('take the add')
-    const userId = req.user._id;
-    let cart = await Cart.findOne({ user: userId, status: 'active' }).populate('items.product');
-    if (!cart || cart.items.length === 0) {
-        res.status(StatusCodes.NOT_FOUND).json({ msg: 'cart is empty', data: cart });
-    }
-    console.log('found the cart')
-
-    const session = await mongoose.startSession();
-    session.startTransaction();
-    const totalPrice = cart.items.reduce((sum, item) => {
-        return sum + (item.product.price * item.quantity);
-    }, 0);
-
-    const order = new Order({
-
-        user: userId,
-        items: cart.items.map(item => ({
-            product: item.product._id,
-            quantity: item.quantity,
-            price: item.price
-        })),
-        totalPrice: totalPrice,
-        shippingAddress,
-        status: 'pending'
-    });
-
-    await order.save({ session })
-
-    for (const item of cart.items) {
-        const updatedProduct = await Product.findOneAndUpdate({
-            _id: item.product._id,
-            stock: { $gte: item.quantity }
-        },
-            { $inc: { stock: -item.quantity } },
-            { new: true, session }
-        )
-        if (!updatedProduct) {
-            throw new Error(`Not enough stock for the product ${item.product.name}`);
-        }
-    }
-
-    cart.items = [];
-    cart.status = 'ordered';
-    await cart.save({ session })
-
-    await session.commitTransaction();
-    session.endSession();
-
-    await order.populate({
-        path: 'user',
-        select: '-password'
-    })
-    return res.status(StatusCodes.CREATED).json({ msg: 'Order placed', data: order })
-
-})
-
 
 //for admin
 exports.getAllOrders = catchAsync(async (req, res) => {
@@ -179,7 +95,6 @@ exports.getAllOrders = catchAsync(async (req, res) => {
         data: orders
     });
 })
-
 
 
 exports.getSingleOrderForAdmin = catchAsync(async (req, res) => {

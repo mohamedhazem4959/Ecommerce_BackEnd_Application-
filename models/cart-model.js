@@ -35,11 +35,11 @@ const cartSchema = new mongoose.Schema({
         required:true,
         default:0
     },
-    status:{
-        type:String,
-        enum:['active' , 'ordered'],
-        default:'active'
-    }
+    // status:{
+    //     type:String,
+    //     enum:['active' , 'ordered'],
+    //     default:'active'
+    // }
 },{timestamps:true})
 
 

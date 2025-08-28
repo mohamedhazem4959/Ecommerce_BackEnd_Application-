@@ -7,7 +7,7 @@ const corsOptions = {
         
         const allowedOrigins = process.env.ALLOWED_ORIGINS 
             ? process.env.ALLOWED_ORIGINS.split(',').map(origin => origin.trim())
-            : ['http://localhost:4200', 'http://localhost:3000' , 'http://localhost:51328' , 'http://localhost:56112']; 
+            : ['http://localhost:4200', 'http://localhost:3000' , 'http://localhost:51328' , 'http://localhost:56112','http://localhost:51116/']; 
         
         if (allowedOrigins.includes(origin)) {
             return callback(null, true);
@@ -27,29 +27,3 @@ const corsOptions = {
 }
 
 module.exports = cors(corsOptions);
-
-
-
-// const cors = require('cors');
-
-// const allowedOrigins = process.env.ALLOWED_ORIGINS?.split(',') || [];
-
-// const corsOptions = {
-//     origin: function (origin, callbackFunc) {
-//       if (!origin) return callbackFunc(null, true);
-
-//       const normalizedOrigin = origin.replace(/\/$/, "");
-
-//       if (allowedOrigins.includes(normalizedOrigin)) {
-//         callbackFunc(null, true);
-//       } else {
-//         callbackFunc(new Error(`CORS Policy: Origin ${origin} not allowed.`));
-//       }
-//     },
-//     credentials: true,
-//     methods: ['GET', 'POST', 'PUT', 'DELETE', 'PATCH'],
-//     allowedHeaders: ['Content-Type', 'Authorization', 'x-device-gpu'],
-//   };
-
-// module.exports = cors(corsOptions);
-// export const corsMiddleware = cors(corsOptions)

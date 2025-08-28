@@ -1,4 +1,4 @@
-const { getCart, addToCart, updateQuantity, removeProduct, clearCart } = require('../controllers/cart-controller.js');
+const { getCart, addToCart, updateQuantity, removeProduct, updatedPrice} = require('../controllers/cart-controller.js');
 const { authenticate } = require('../middlewares/auth-middleware.js');
 const { authorize } = require('../middlewares/role-middleware.js');
 const express = require('express');
@@ -13,6 +13,6 @@ router.put('/:route' , authenticate, authorize('user'), updateQuantity);
 
 router.patch('/remove/:route' , authenticate, authorize('user'), removeProduct)
 
-router.patch('/clear' , authenticate, authorize('user') , clearCart);
+router.patch('/newprice' , authenticate , authorize('user') ,updatedPrice );
 
 module.exports = router
