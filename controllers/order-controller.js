@@ -5,7 +5,7 @@ const Product = require('../models/product-model.js');
 const catchAsync = require('../utils/catch-async-utils.js');
 const { StatusCodes } = require('http-status-codes');
 const { default: mongoose } = require('mongoose');
-
+const User = require('../models/user-model.js')
 
 
 exports.placeOrder = catchAsync(async (req, res) => {
@@ -23,6 +23,8 @@ exports.placeOrder = catchAsync(async (req, res) => {
     if (!cart || cart.items.length === 0) {
         return res.status(StatusCodes.NOT_FOUND).json({ msg: 'Cart is empty', data: cart });
     }
+    let user = await User.findById(userId);
+    user.shippingAddress = shippingAddress;
 
     const session = await mongoose.startSession();
     session.startTransaction();

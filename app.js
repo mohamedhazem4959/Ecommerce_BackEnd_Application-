@@ -8,6 +8,7 @@ const reportsRoute = require('./routes/report-route.js')
 const cartRoute = require('./routes/cart-route.js');
 const orderRoute = require('./routes/order-routs.js')
 const faqRoute = require('./routes/faq-routes.js');
+const userRoute = require('./routes/user-route.js')
 const testimonialRoute = require('./routes/testimonial-route.js')
 const helmet = require('helmet')
 const corsMiddleware = require('./middlewares/cores-middleware.js')
@@ -48,6 +49,7 @@ app.use('/api/order' , orderRoute)
 app.use('/api/report' , reportsRoute)
 app.use('/api/faq' , faqRoute)
 app.use('/api/testimonial' , testimonialRoute)
+app.use('/api/users',userRoute)
 connectDB();
 
 app.use((req,res,next)=>{
