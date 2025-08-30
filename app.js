@@ -22,7 +22,7 @@ const globalErrorHandler=require('./middlewares/error-handler-middleware.js');
 
 dotenv.config();
 const app = express();
-app.use(corsMiddleware);
+app.use(cors());
 app.use(express.json());
 app.use(sanitizeBody);
 

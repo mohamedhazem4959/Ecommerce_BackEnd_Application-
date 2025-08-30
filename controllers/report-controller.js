@@ -6,7 +6,7 @@ const mongoose = require('mongoose')
 exports.getSalesReport = async (req, res) => {
   try {
     const sales = await Order.aggregate([
-      { $match: { status: 'completed' } }, 
+      { $match: { status: 'pending' } }, 
       {
         $group: {
           _id: { $month: '$createdAt' }, 
@@ -18,7 +18,7 @@ exports.getSalesReport = async (req, res) => {
     ])
 
     const total = await Order.aggregate([
-      { $match: { status: 'completed' } },
+      { $match: { status: 'pending' } },
       {
         $group: {
           _id: null,

@@ -7,8 +7,9 @@ const corsOptions = {
         
         const allowedOrigins = process.env.ALLOWED_ORIGINS 
             ? process.env.ALLOWED_ORIGINS.split(',').map(origin => origin.trim())
-            : ['http://localhost:4200', 'http://localhost:3000' , 'http://localhost:51328' , 'http://localhost:56112','http://localhost:51116/']; 
+            : ['http://localhost:4200', 'http://localhost:3000' , 'http://localhost:51328' , 'http://localhost:56112' , 'http://localhost:56434']; 
         
+            
         if (allowedOrigins.includes(origin)) {
             return callback(null, true);
         } else {

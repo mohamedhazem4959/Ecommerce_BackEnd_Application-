@@ -27,7 +27,20 @@ const paginate = (model) => {
           .sort({ [sortby]: order })
           .skip(skip)
           .limit(limit)
-          .populate('category'),
+          .populate({
+            path: 'category',
+            match: { isDeleted: false, isActive: true },
+            populate: [
+              {
+                path: 'subcategories',
+                match: { isDeleted: false, isActive: true },
+                populate: {
+                  path: 'products',
+                  match: { isDeleted: false, isActive: true }
+                }
+              }
+            ]
+          }),
         model.countDocuments(queryObj),
       ]);
 

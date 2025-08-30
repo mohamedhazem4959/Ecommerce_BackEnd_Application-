@@ -19,13 +19,17 @@ exports.addNewProduct = catchAsync(async (req, res) => {
 
 exports.getAllUserProducts = catchAsync(async (req, res) => {
     let products = res.paginatedResult.result;
-  products = products.filter(p => {
-    return p.category && p.category.isDeleted === false && p.category.isActive === true;
+    products = products.filter(p => p.isActive && !p.isDeleted);
+    products = products.filter(p => {
+    if (!p.category) return true;
+    return p.category.isActive && !p.category.isDeleted;
   });
-  return res.status(StatusCodes.OK).json({ msg: 'products list',data: {
-      ...res.paginatedResult,
-      result: products
-    }});
+    return res.status(StatusCodes.OK).json({
+        msg: 'products list', data: {
+            ...res.paginatedResult,
+            result: products
+        }
+    });
 })
 
 exports.getAllAdminProducts = catchAsync(async (req, res) => {
@@ -91,7 +95,7 @@ exports.updateProduct = catchAsync(async (req, res) => {
 
 //soft delete the product
 exports.deleteProduct = catchAsync(async (req, res) => {
-    const product = await Product.findOneAndUpdate({ route: req.params.route, isDeleted: false }, { isDeleted: true, isActive: false }, { new: true });
+    const product = await Product.findOneAndUpdate({ route: req.params.route, isDeleted: false }, { isDeleted: true }, { new: true });
     if (!product) {
         res.status(StatusCodes.NOT_FOUND).json({ msg: 'product not found' });
     } else {
